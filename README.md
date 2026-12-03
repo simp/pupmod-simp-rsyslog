@@ -262,7 +262,8 @@ installing or configuring rsyslog:
 * When the catalog already has the `rsyslog` class, the file is removed from
   `rsyslog::rule_dir`. Otherwise it is removed from the directory
   `/etc/rsyslog.conf` includes, as reported by the `rsyslog_simp_config`
-  fact; on a node without `/etc/rsyslog.conf`, nothing is declared.
+  fact, and from `rsyslog::rule_dir` as set in Hiera; on a node without
+  `/etc/rsyslog.conf`, nothing is declared.
 * rsyslog is restarted only through what the catalog already manages: the
   service when `service_ensure` or `service_enable` is set, or
   `restart_on_change`. Otherwise rsyslog keeps the rule loaded until its next

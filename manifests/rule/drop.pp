@@ -31,7 +31,8 @@
 #   The filename that you will be dropping into place.
 #
 # @param ensure
-#   `absent` removes the rule file
+#   `absent` removes the rule file, without including the `rsyslog` class
+#   (see `rsyslog::rule`)
 #
 define rsyslog::rule::drop (
   Optional[String]          $rule   = undef,

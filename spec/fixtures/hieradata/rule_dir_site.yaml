@@ -1,0 +1,2 @@
+---
+rsyslog::rule_dir: /etc/rsyslog.site.d

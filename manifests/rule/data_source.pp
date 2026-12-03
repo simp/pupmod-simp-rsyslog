@@ -39,7 +39,8 @@
 #   The filename that you will be dropping into place.
 #
 # @param ensure
-#   `absent` removes the rule file
+#   `absent` removes the rule file, without including the `rsyslog` class
+#   (see `rsyslog::rule`)
 #
 define rsyslog::rule::data_source (
   Optional[String]          $rule   = undef,

@@ -28,7 +28,8 @@
 #   Variables to be set **prior** to the template being created
 #
 # @param ensure
-#   `absent` removes the rule file
+#   `absent` removes the rule file, without including the `rsyslog` class
+#   (see `rsyslog::rule`)
 #
 define rsyslog::template::subtree (
   Optional[String]          $subtree   = undef,

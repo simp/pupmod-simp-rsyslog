@@ -31,7 +31,8 @@ describe 'rsyslog::rule' do
     let(:rule_dir) { '/etc/rsyslog.old.d' }
 
     it { is_expected.to contain_file('/etc/rsyslog.old.d/some_path/test_name.conf').with_ensure('absent') }
-    it { is_expected.not_to contain_file('/etc/rsyslog.simp.d/some_path/test_name.conf') }
+    # and from the class's default rule_dir, which Hiera does not change
+    it { is_expected.to contain_file('/etc/rsyslog.simp.d/some_path/test_name.conf').with_ensure('absent') }
   end
 
   context "with 'hostname' in the file part of the name" do
@@ -93,6 +94,39 @@ describe 'rsyslog::rule' do
         it { is_expected.not_to contain_service('rsyslog') }
         it { is_expected.not_to contain_exec('rsyslog restart_on_change') }
       end
+    end
+  end
+
+  # The fact reports the first rule directory /etc/rsyslog.conf includes,
+  # which stays the old one after rsyslog::rule_dir changes.
+  context 'with rsyslog::rule_dir set in Hiera to another directory than the fact reports' do
+    let(:facts) do
+      on_supported_os.values.first.merge(
+        custom_hiera: 'rule_dir_site',
+        rsyslog_simp_config: { 'rule_dir' => rule_dir },
+      )
+    end
+
+    context 'and no rsyslog class' do
+      it { is_expected.to compile.with_all_deps }
+      it { is_expected.to contain_file('/etc/rsyslog.simp.d/some_path/test_name.conf').with_ensure('absent') }
+      it { is_expected.to contain_file('/etc/rsyslog.site.d/some_path/test_name.conf').with_ensure('absent') }
+      it { is_expected.not_to contain_class('rsyslog') }
+    end
+
+    context 'and the rsyslog class loaded by a define evaluated after the removal' do
+      let(:post_condition) { "define later_rsyslog { class { 'rsyslog': service_ensure => 'running' } }\nlater_rsyslog { 'x': }" }
+
+      it { is_expected.to compile.with_all_deps }
+      it { is_expected.to contain_file('/etc/rsyslog.site.d/some_path/test_name.conf').with_ensure('absent').that_notifies('Service[rsyslog]') }
+      it { is_expected.to contain_file('/etc/rsyslog.simp.d/some_path/test_name.conf').with_ensure('absent').that_notifies('Service[rsyslog]') }
+    end
+
+    context 'and the rsyslog class loaded' do
+      let(:pre_condition) { "include 'rsyslog'" }
+
+      it { is_expected.to contain_file('/etc/rsyslog.site.d/some_path/test_name.conf').with_ensure('absent') }
+      it { is_expected.not_to contain_file('/etc/rsyslog.simp.d/some_path/test_name.conf') }
     end
   end
 

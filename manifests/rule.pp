@@ -48,8 +48,8 @@
 #   * With the `rsyslog` class in the catalog, the file is removed from
 #     `rsyslog::rule_dir`. Without it, the file is removed from the directory
 #     that `/etc/rsyslog.conf` includes, as reported by the
-#     `rsyslog_simp_config` fact; without the fact (no `/etc/rsyslog.conf`),
-#     nothing is declared.
+#     `rsyslog_simp_config` fact, and from `rsyslog::rule_dir` as set in
+#     Hiera; without the fact (no `/etc/rsyslog.conf`), nothing is declared.
 #   * rsyslog is restarted only if the catalog manages it: through the
 #     service when `rsyslog::service_ensure` or `rsyslog::service_enable` is
 #     set, or through `rsyslog::restart_on_change`. Otherwise rsyslog keeps
@@ -90,49 +90,56 @@ define rsyslog::rule (
     # A removal loads nothing: including the rsyslog class would install and
     # configure rsyslog on a node that is turning a rule off.
     #
-    # When the class is already loaded (always so for the removals it declares
+    # With the class already loaded (always so for the removals it declares
     # itself, and for a class declared anywhere in the main manifest), remove
-    # from its directory and restart through it, as before. Otherwise use the
-    # directory rsyslog reads on disk; without /etc/rsyslog.conf there is
-    # nothing to remove. If a define evaluated later loads the class, both
-    # paths remove the same file and restart the same service.
-    $_class_loaded = defined(Class['rsyslog'])
-
-    $_rule_dir = $_class_loaded ? {
-      true    => $rsyslog::rule_dir,
-      default => $facts.dig('rsyslog_simp_config', 'rule_dir'),
+    # from its rule_dir. Otherwise remove from the directory rsyslog reads on
+    # disk, as the fact reports it, and from rsyslog::rule_dir read from Hiera:
+    # the fact reports the first rule directory /etc/rsyslog.conf includes,
+    # which stays the old one after rsyslog::rule_dir changes. Without
+    # /etc/rsyslog.conf there is nothing to remove.
+    if defined(Class['rsyslog']) {
+      $_rule_dirs = [$rsyslog::rule_dir]
+    }
+    elsif $facts.dig('rsyslog_simp_config', 'rule_dir') =~ Stdlib::Absolutepath {
+      $_rule_dirs = unique([
+        $facts['rsyslog_simp_config']['rule_dir'],
+        lookup('rsyslog::rule_dir', Stdlib::Absolutepath, 'first', '/etc/rsyslog.simp.d'),
+      ])
+    }
+    else {
+      $_rule_dirs = []
     }
 
-    if $_rule_dir =~ Stdlib::Absolutepath {
-      $_rule_paths = unique(["${_rule_dir}/${_file_name}", "${_rule_dir}/${name}"])
+    $_removed = flatten($_rule_dirs.map |$_dir| {
+      $_rule_paths = unique(["${_dir}/${_file_name}", "${_dir}/${name}"])
 
-      $_rule_paths.each |$_rule_path| {
-        file { $_rule_path:
+      # and, when the directory was renamed, the file that included the old
+      # one, as for a present rule
+      $_old_includes = $_old_directory == $_name_array[0] ? {
+        true    => [],
+        default => ["${_dir}/${_old_directory}.conf"],
+      }
+
+      $_rule_paths.each |$_path| {
+        file { $_path:
           ensure => 'absent',
         }
       }
 
-      if $_old_directory != $_name_array[0] {
-        $_old_include = "${_rule_dir}/${_old_directory}.conf"
-
-        ensure_resource('file', $_old_include, { 'ensure' => 'absent' })
-
-        $_removed = ($_rule_paths + [$_old_include]).map |$_path| { File[$_path] }
-      }
-      else {
-        $_removed = $_rule_paths.map |$_path| { File[$_path] }
+      $_old_includes.each |$_path| {
+        ensure_resource('file', $_path, { 'ensure' => 'absent' })
       }
 
-      if $_class_loaded {
-        $_removed ~> Class['rsyslog::service']
-      }
-      else {
-        # Restart rsyslog only through what the catalog manages. The tag
-        # matches the service or exec declared in rsyslog::service, whatever
-        # its name, and never realizes a virtual service declared elsewhere.
-        $_removed ~> Service <| tag == 'rsyslog::service' |>
-        $_removed ~> Exec <| tag == 'rsyslog::service' |>
-      }
+      ($_rule_paths + $_old_includes).map |$_path| { File[$_path] }
+    })
+
+    # Restart rsyslog only through what the catalog manages, whenever the
+    # class is loaded. The tag matches the service or exec declared in
+    # rsyslog::service, whatever its name, and never realizes a virtual
+    # service declared elsewhere.
+    unless $_removed.empty {
+      $_removed ~> Service <| tag == 'rsyslog::service' |>
+      $_removed ~> Exec <| tag == 'rsyslog::service' |>
     }
 
     return()

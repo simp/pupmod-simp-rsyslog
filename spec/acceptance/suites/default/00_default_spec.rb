@@ -289,8 +289,18 @@ describe 'rsyslog class' do
     end
 
     it 'removes it without loading the rsyslog class' do
-      apply_manifest_on(client, removal, catch_failures: true)
+      on(client, 'touch -d "-1 second" /root/before_removal')
+      # `puppet apply` writes the class file only with write_catalog_summary.
+      on(client, 'puppet config set write_catalog_summary true')
+      begin
+        apply_manifest_on(client, removal, catch_failures: true)
+      ensure
+        on(client, 'puppet config delete write_catalog_summary')
+      end
       on(client, "test ! -e #{rule_file}")
+      # The class file lists the classes of this run's catalog: make sure this
+      # run wrote it before reading rsyslog's absence from it.
+      on(client, "test -s #{classfile} -a #{classfile} -nt /root/before_removal")
       on(client, "! grep -qx rsyslog #{classfile}")
       expect_valid_rsyslog_config(client)
     end

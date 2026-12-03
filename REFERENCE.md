@@ -529,8 +529,8 @@ Whether the rule file should exist
 * With the `rsyslog` class in the catalog, the file is removed from
   `rsyslog::rule_dir`. Without it, the file is removed from the directory
   that `/etc/rsyslog.conf` includes, as reported by the
-  `rsyslog_simp_config` fact; without the fact (no `/etc/rsyslog.conf`),
-  nothing is declared.
+  `rsyslog_simp_config` fact, and from `rsyslog::rule_dir` as set in
+  Hiera; without the fact (no `/etc/rsyslog.conf`), nothing is declared.
 * rsyslog is restarted only if the catalog manages it: through the
   service when `rsyslog::service_ensure` or `rsyslog::service_enable` is
   set, or through `rsyslog::restart_on_change`. Otherwise rsyslog keeps
@@ -617,7 +617,8 @@ Default value: `undef`
 
 Data type: `Enum['present', 'absent']`
 
-`absent` removes the rule file
+`absent` removes the rule file, without including the `rsyslog` class
+(see `rsyslog::rule`)
 
 Default value: `'present'`
 
@@ -688,7 +689,8 @@ Default value: `undef`
 
 Data type: `Enum['present', 'absent']`
 
-`absent` removes the rule file
+`absent` removes the rule file, without including the `rsyslog` class
+(see `rsyslog::rule`)
 
 Default value: `'present'`
 
@@ -751,7 +753,8 @@ Default value: `undef`
 
 Data type: `Enum['present', 'absent']`
 
-`absent` removes the rule file
+`absent` removes the rule file, without including the `rsyslog` class
+(see `rsyslog::rule`)
 
 Default value: `'present'`
 
@@ -1326,7 +1329,8 @@ Default value: `undef`
 
 Data type: `Enum['present', 'absent']`
 
-`absent` removes the rule file
+`absent` removes the rule file, without including the `rsyslog` class
+(see `rsyslog::rule`)
 
 Default value: `'present'`
 
@@ -1394,7 +1398,8 @@ Default value: `undef`
 
 Data type: `Enum['present', 'absent']`
 
-`absent` removes the rule file
+`absent` removes the rule file, without including the `rsyslog` class
+(see `rsyslog::rule`)
 
 Default value: `'present'`
 
@@ -2069,7 +2074,8 @@ Default value: `undef`
 
 Data type: `Enum['present', 'absent']`
 
-`absent` removes the rule file
+`absent` removes the rule file, without including the `rsyslog` class
+(see `rsyslog::rule`)
 
 Default value: `'present'`
 
@@ -2121,7 +2127,8 @@ Default value: `undef`
 
 Data type: `Enum['present', 'absent']`
 
-`absent` removes the rule file
+`absent` removes the rule file, without including the `rsyslog` class
+(see `rsyslog::rule`)
 
 Default value: `'present'`
 
@@ -2175,7 +2182,8 @@ Default value: `undef`
 
 Data type: `Enum['present', 'absent']`
 
-`absent` removes the rule file
+`absent` removes the rule file, without including the `rsyslog` class
+(see `rsyslog::rule`)
 
 Default value: `'present'`
 
@@ -2239,7 +2247,8 @@ Default value: `[]`
 
 Data type: `Enum['present', 'absent']`
 
-`absent` removes the rule file
+`absent` removes the rule file, without including the `rsyslog` class
+(see `rsyslog::rule`)
 
 Default value: `'present'`
 
