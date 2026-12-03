@@ -18,14 +18,16 @@ require 'spec_helper'
   describe type do
     context "on #{on_supported_os.keys.first}" do
       let(:title) { rule_title }
-      let(:facts) { on_supported_os.values.first }
+      let(:facts) do
+        on_supported_os.values.first.merge(rsyslog_simp_config: { 'rule_dir' => '/etc/rsyslog.simp.d' })
+      end
 
       context 'with ensure=absent and no other parameters' do
         let(:params) { { ensure: 'absent' } }
 
         it { is_expected.to compile.with_all_deps }
         it { is_expected.to contain_file("/etc/rsyslog.simp.d/#{path}").with_ensure('absent') }
-        it { is_expected.not_to contain_class('rsyslog::config::rule_tree') }
+        it { is_expected.not_to contain_class('rsyslog') }
       end
 
       context 'with ensure=present and no other parameters' do

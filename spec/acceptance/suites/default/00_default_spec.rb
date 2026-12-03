@@ -268,4 +268,42 @@ describe 'rsyslog class' do
       retry_on client, 'grep someeasytosearchforstring /var/log/messages'
     end
   end
+
+  # Another module removes the rule it wrote when its syslog setting is turned
+  # off, with nothing but `ensure => absent`. The removal must not load the
+  # rsyslog class, so it neither configures rsyslog nor installs it.
+  context 'when removing a rule without the rsyslog class' do
+    let(:rule_file) { '/etc/rsyslog.simp.d/99_simp_local/XX_removal_test.conf' }
+    let(:removal) { "rsyslog::rule::local { 'XX_removal_test': ensure => 'absent' }" }
+    let(:classfile) { on(client, 'puppet config print classfile').stdout.strip }
+
+    it 'writes the rule' do
+      set_hieradata_on(client, {})
+      apply_manifest_on(client, <<~EOS, catch_failures: true)
+        rsyslog::rule::local { 'XX_removal_test':
+          rule            => '$programname == \\'removal_test\\'',
+          target_log_file => '/var/log/removal_test.log',
+        }
+      EOS
+      on(client, "test -f #{rule_file}")
+    end
+
+    it 'removes it without loading the rsyslog class' do
+      apply_manifest_on(client, removal, catch_failures: true)
+      on(client, "test ! -e #{rule_file}")
+      on(client, "! grep -qx rsyslog #{classfile}")
+      expect_valid_rsyslog_config(client)
+    end
+
+    it 'is idempotent' do
+      apply_manifest_on(client, removal, catch_changes: true)
+    end
+
+    it 'does not install rsyslog on a node without it' do
+      on(client, 'dnf remove -y rsyslog')
+      on(client, 'test ! -e /etc/rsyslog.conf')
+      apply_manifest_on(client, removal, catch_changes: true)
+      on(client, '! rpm -q rsyslog')
+    end
+  end
 end
