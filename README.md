@@ -255,6 +255,20 @@ numbered directories next to it. `rsyslog::rule`, every wrapper and the
 template defines accept `ensure => absent`, which removes a rule without
 purging the directory and needs only the rule's name.
 
+Removing a rule does not include the `rsyslog` class, so another module can
+remove the rule it wrote when its syslog setting is turned off, without
+installing or configuring rsyslog:
+
+* When the catalog already has the `rsyslog` class, the file is removed from
+  `rsyslog::rule_dir`. Otherwise it is removed from the directory
+  `/etc/rsyslog.conf` includes, as reported by the `rsyslog_simp_config`
+  fact, and from `rsyslog::rule_dir` as set in Hiera; on a node without
+  `/etc/rsyslog.conf`, nothing is declared.
+* rsyslog is restarted only through what the catalog already manages: the
+  service when `service_ensure` or `service_enable` is set, or
+  `restart_on_change`. Otherwise rsyslog keeps the rule loaded until its next
+  restart.
+
 How rsyslog reads `/etc/rsyslog.simp.d` depends on
 `rsyslog::config::replace_rsyslog_conf`:
 

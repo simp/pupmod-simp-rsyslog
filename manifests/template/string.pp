@@ -24,7 +24,8 @@
 #   * This is fed, without formatting, directly into the target file
 #
 # @param ensure
-#   `absent` removes the rule file
+#   `absent` removes the rule file, without including the `rsyslog` class
+#   (see `rsyslog::rule`)
 #
 define rsyslog::template::string (
   Optional[String]          $string = undef,

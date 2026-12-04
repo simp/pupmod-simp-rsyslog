@@ -128,7 +128,8 @@
 # @see https://www.rsyslog.com/doc/v8-stable/rainerscript/index.html RainerScript Documentation
 #
 # @param ensure
-#   `absent` removes the rule file
+#   `absent` removes the rule file, without including the `rsyslog` class
+#   (see `rsyslog::rule`)
 #
 define rsyslog::rule::local (
   Optional[String[1]]            $rule                                 = undef,

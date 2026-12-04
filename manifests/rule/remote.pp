@@ -201,7 +201,8 @@
 #
 # @see https://simp.readthedocs.io/en/stable/user_guide/HOWTO/Central_Log_Collection.html
 # @param ensure
-#   `absent` removes the rule file
+#   `absent` removes the rule file, without including the `rsyslog` class
+#   (see `rsyslog::rule`)
 #
 define rsyslog::rule::remote (
   Optional[String[1]]                   $rule                                 = undef,
@@ -258,11 +259,9 @@ define rsyslog::rule::remote (
   Optional[Boolean]                     $use_tls                              = undef,
   Enum['present', 'absent']             $ensure                               = 'present',
 ) {
-  include 'rsyslog'
-
   $_safe_name = regsubst($name,'/','__')
 
-  # Removing a rule needs only its name
+  # Removing a rule needs only its name, and loads nothing (see rsyslog::rule)
   if $ensure == 'absent' {
     rsyslog::rule { "10_simp_remote/${_safe_name}.conf":
       ensure => 'absent',
@@ -270,6 +269,8 @@ define rsyslog::rule::remote (
 
     return()
   }
+
+  include 'rsyslog'
 
   # Rsyslog will not parse a failover action unless a rule precedes it.
   include 'rsyslog::config::failover_hack'

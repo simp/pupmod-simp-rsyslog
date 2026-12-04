@@ -30,7 +30,8 @@
 #   * Required unless `$ensure` is `absent`.
 #
 # @param ensure
-#   `absent` removes the rule file
+#   `absent` removes the rule file, without including the `rsyslog` class
+#   (see `rsyslog::rule`)
 #
 define rsyslog::template::list (
   Optional[Hash[String,String,1]] $content = undef,

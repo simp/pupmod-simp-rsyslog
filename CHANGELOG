@@ -1,3 +1,12 @@
+* Thu Dec 03 2026 Hazel Caballero <hazel@sicura.us> - 11.1.0
+- Removing a rule (`ensure => absent` on `rsyslog::rule`, its wrappers or the
+  template defines) no longer includes the `rsyslog` class, so a catalog that
+  only removes rules no longer installs or configures rsyslog. Without the
+  class, the file is removed from the directory `/etc/rsyslog.conf` includes
+  and from `rsyslog::rule_dir` as set in Hiera, and rsyslog is restarted only
+  through the service or `restart_on_change` the catalog manages; otherwise
+  rsyslog keeps the removed rule loaded until its next restart.
+
 * Mon Nov 23 2026 Steven Pritchard <steve@sicura.us> - 11.0.1
 - Allow simp/iptables 10.x
 

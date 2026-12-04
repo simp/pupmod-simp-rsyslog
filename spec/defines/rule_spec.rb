@@ -41,6 +41,7 @@ describe 'rsyslog::rule' do
 
         context 'with ensure=absent' do
           let(:params) { { content: 'random junk', ensure: 'absent' } }
+          let(:facts) { os_facts.merge(rsyslog_simp_config: { 'rule_dir' => '/etc/rsyslog.simp.d' }) }
 
           it { is_expected.to contain_file('/etc/rsyslog.simp.d/some_path/test_name.conf').with_ensure('absent') }
         end

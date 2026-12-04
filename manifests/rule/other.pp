@@ -35,7 +35,8 @@
 #fine: rsyslog::rule::other
 #
 # @param ensure
-#   `absent` removes the rule file
+#   `absent` removes the rule file, without including the `rsyslog` class
+#   (see `rsyslog::rule`)
 #
 define rsyslog::rule::other (
   Optional[String]          $rule   = undef,
